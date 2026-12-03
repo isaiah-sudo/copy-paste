@@ -1,0 +1,39 @@
+name: Auto Release Executable
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+jobs:
+  release:
+    name: Create GitHub Release
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Locate and Verify Executable
+        id: find-exe
+        shell: bash
+        run: |
+          EXE_PATH=$(find . -name "*.exe" -not -path "./.git/*" | head -n 1)
+          if [ -z "$EXE_PATH" ]; then
+            echo "Error: No .exe file found!"
+            exit 1
+          fi
+          echo "Found executable at: $EXE_PATH"
+          echo "exe_path=$EXE_PATH" >> $GITHUB_OUTPUT
+
+      - name: Release and Upload Asset
+        uses: softprops/action-gh-release@v2
+        with:
+          files: ${{ steps.find-exe.outputs.exe_path }}
+          name: Release ${{ github.ref_name }}
+          body: |
+            ## Automated Release for version ${{ github.ref_name }}
+            - Automatically built and released via GitHub Actions.
+          draft: false
+          prerelease: false
