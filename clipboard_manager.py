@@ -35,6 +35,9 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="ClipboardManager", description=APP_NAME)
     parser.add_argument("--portable", action="store_true", help="Store data alongside executable")
     parser.add_argument("--minimized", action="store_true", help="Start minimized to system tray")
+    parser.add_argument("--install", action="store_true", help="Open built-in Windows Setup Wizard")
+    parser.add_argument("--uninstall", action="store_true", help="Uninstall Clipboard Manager")
+    parser.add_argument("--no-installer", action="store_true", help="Skip first-run setup prompt")
     parser.add_argument("--version", action="store_true", help="Print version and exit")
     parser.add_argument("--self-test", action="store_true", help="Run internal self-test and exit")
     args = parser.parse_args(argv)
@@ -44,6 +47,35 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if args.self_test:
         return _run_self_test()
+
+    if args.uninstall:
+        from clipboard_app.installer import DEFAULT_INSTALL_DIR, run_uninstall_wizard
+
+        target_dir = (
+            Path(sys.executable).resolve().parent
+            if getattr(sys, "frozen", False)
+            else DEFAULT_INSTALL_DIR
+        )
+        run_uninstall_wizard(target_dir)
+        return 0
+
+    if args.install:
+        from clipboard_app.installer import run_install_wizard
+
+        exe = Path(sys.executable) if getattr(sys, "frozen", False) else Path(__file__).resolve()
+        action = run_install_wizard(exe)
+        if action in ("installed", "cancelled"):
+            return 0
+
+    if getattr(sys, "frozen", False) and not args.portable and not args.no_installer:
+        from clipboard_app.config import is_portable_mode
+        from clipboard_app.installer import is_installed_copy, run_install_wizard
+
+        exe = Path(sys.executable)
+        if not is_portable_mode(argv) and not is_installed_copy(exe):
+            action = run_install_wizard(exe)
+            if action in ("installed", "cancelled"):
+                return 0
 
     from clipboard_app.win32_api import SingleInstanceGuard
 

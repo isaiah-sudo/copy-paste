@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import json
+import subprocess
+import sys
 import threading
 import tkinter as tk
 import urllib.request
@@ -283,6 +285,22 @@ class AboutDialog(tk.Toplevel):
         ).pack(side=tk.LEFT, padx=6)
         if settings.update_check_url.strip():
             ttk.Button(btns, text="Check Updates", command=self._check_updates).pack(side=tk.LEFT)
+        if getattr(sys, "frozen", False):
+            from clipboard_app.installer import is_installed_copy
+
+            exe = Path(sys.executable)
+            if is_installed_copy(exe):
+                ttk.Button(
+                    btns,
+                    text="Uninstall...",
+                    command=lambda: subprocess.Popen([str(exe), "--uninstall"]),
+                ).pack(side=tk.LEFT, padx=(6, 0))
+            else:
+                ttk.Button(
+                    btns,
+                    text="Install to Windows...",
+                    command=lambda: subprocess.Popen([str(exe), "--install"]),
+                ).pack(side=tk.LEFT, padx=(6, 0))
         ttk.Button(btns, text="Close", command=self.destroy).pack(side=tk.RIGHT)
 
     def _check_updates(self) -> None:

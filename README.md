@@ -11,12 +11,26 @@ A lightweight, portable Windows `.exe` clipboard manager that captures both text
 - **Portable Mode**: Run from a USB drive or local folder with all data kept alongside the executable.
 
 ## Quick Start
-- **Executable**: Run `dist\ClipboardManager.exe` directly—no installation required.
+- **Single-File Executable + Built-in Installer**: Run `dist\ClipboardManager.exe` — on first launch it offers a built-in **Setup Wizard** to install to `%LOCALAPPDATA%\Programs\ClipboardManager` (with Start Menu & Desktop shortcuts, optional Windows startup, and Add/Remove Programs uninstaller) or **Run Portable** without installing.
+- **Standalone Script Installer**: Alternatively, double-click `installer\Install_ClipboardManager.bat` (or run `installer\install.ps1`).
 - **From Source**:
   ```powershell
   pip install -r requirements.txt
   python clipboard_manager.py
   ```
+
+### Windows Installer Options
+```powershell
+# Silent install with automatic Windows startup
+powershell -NoProfile -ExecutionPolicy Bypass -File installer\install.ps1 -StartWithWindows -Silent
+
+# Uninstall (preserves %APPDATA%\ClipboardManager unless -RemoveData is passed)
+powershell -NoProfile -ExecutionPolicy Bypass -File installer\uninstall.ps1
+```
+To compile a standalone `ClipboardManager_Setup_1.0.0.exe` installer, install [Inno Setup 6](https://jrsoftware.org/isinfo.php) and run:
+```powershell
+python build.py --installer
+```
 
 ### CLI Flags
 - `--portable` — Store settings, history, and images in `.\data\` next to the executable (also enabled automatically if `portable.flag` or `portable.txt` exists in the same folder).
